@@ -38,6 +38,10 @@ impl Camera {
         }
     }
 
+    pub fn forward(&self) -> [f32; 3] {
+        let row = self.calc_matrix().row(2);
+        [-row.x, -row.y, -row.z]
+    }
     pub fn position(&self) -> [f32; 3] {
         return self.position.into();
     }

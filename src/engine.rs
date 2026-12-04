@@ -7,7 +7,10 @@ use std::{
 use cgmath::Deg;
 use winit::{
     application::ApplicationHandler,
-    event::{DeviceEvent::MouseMotion, ElementState, KeyEvent, WindowEvent},
+    event::{
+        DeviceEvent::{self, MouseMotion},
+        ElementState, KeyEvent, MouseButton, WindowEvent,
+    },
     event_loop::{ActiveEventLoop, EventLoop},
     keyboard::{KeyCode, PhysicalKey},
     platform::pump_events::EventLoopExtPumpEvents,
@@ -21,6 +24,7 @@ use crate::{
 
 pub struct Input {
     keys_held: HashSet<KeyCode>,
+    mouse_buttons: HashSet<MouseButton>,
     mouse_delta: (f64, f64),
 }
 
@@ -28,11 +32,18 @@ impl Input {
     fn new() -> Self {
         Self {
             keys_held: HashSet::new(),
+            mouse_buttons: HashSet::new(),
             mouse_delta: (0.0, 0.0),
         }
     }
     pub fn keys_down(&self) -> &HashSet<KeyCode> {
         &self.keys_held
+    }
+    pub fn mouse_down(&self) -> &HashSet<MouseButton> {
+        &self.mouse_buttons
+    }
+    pub fn is_button_down(&self, button: MouseButton) -> bool {
+        self.mouse_buttons.contains(&button)
     }
 
     pub fn is_key_down(&self, key: KeyCode) -> bool {
@@ -58,6 +69,16 @@ impl Input {
     pub(crate) fn on_mouse(&mut self, dx: f64, dy: f64) {
         self.mouse_delta.0 += dx;
         self.mouse_delta.1 += dy;
+    }
+    pub(crate) fn on_mouse_button(&mut self, button: MouseButton, state: ElementState) {
+        match state {
+            ElementState::Pressed => {
+                self.mouse_buttons.insert(button);
+            }
+            ElementState::Released => {
+                self.mouse_buttons.remove(&button);
+            }
+        }
     }
 }
 
@@ -126,6 +147,13 @@ impl ApplicationHandler for AppState {
                 } else {
                     self.input.on_key(code, key_state);
                 }
+            }
+            WindowEvent::MouseInput {
+                device_id,
+                state,
+                button,
+            } => {
+                self.input.on_mouse_button(button, state);
             }
             _ => {}
         }

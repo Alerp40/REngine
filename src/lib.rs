@@ -7,4 +7,5 @@ pub use engine::Input;
 pub use renderer::Mesh;
 pub use renderer::Texture;
 pub use renderer::Vertex;
+pub use winit::event::MouseButton;
 pub use winit::keyboard::KeyCode;
